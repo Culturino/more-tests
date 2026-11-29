@@ -1,0 +1,13 @@
+id,type,label,case,x,y
+empty1,Point,empty1,empty,1,
+empty2,Point,empty2,empty,,2
+empty3,Point,empty3,empty,,
+single1,Point,single1,single,3,4
+id1,Point,id1,identical,5,5
+id2,Point,id2,identical,5,5
+id3,Point,id3,identical,5,5
+cx1,Point,cx1,constantX,2,1
+cx2,Point,cx2,constantX,2,3
+cx3,Point,cx3,constantX,2,7
+two1,Point,two1,two,1,2
+two2,Point,two2,two,2,4

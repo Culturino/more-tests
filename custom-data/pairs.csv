@@ -1,0 +1,13 @@
+id,type,label,math,english
+alice,Student,alice,0,
+bob,Student,bob,1,
+noah,Student,noah,5,
+cara,Student,cara,2,4
+dan,Student,dan,3,6
+ella,Student,ella,4,8
+finn,Student,finn,10,20
+eve,Student,eve,,9
+gina,Student,gina,,1
+hank,Student,hank,,
+iris,Student,iris,7,0
+jake,Student,jake,8,3

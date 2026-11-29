@@ -1,0 +1,16 @@
+id,type,label,case,val,other,flag
+n1,Item,n1,clean,10,,true
+n2,Item,n2,clean,20,,true
+n3,Item,n3,clean,30,,false
+s1,Item,s1,stringNum,10,,
+s2,Item,s2,stringNum,20,,
+m1,Item,m1,mixed,1,2,
+m2,Item,m2,mixed,oops,4,
+m3,Item,m3,mixed,3,6,
+t1,Item,,allTrue,,,true
+t2,Item,,allTrue,,,true
+f1,Item,,allFalse,,,false
+f2,Item,,allFalse,,,false
+d1,Item,d1,dup,,,
+c1,Item,,emptyCond,10,,false
+c2,Item,,emptyCond,20,,false

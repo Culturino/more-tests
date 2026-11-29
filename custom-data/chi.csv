@@ -1,0 +1,8 @@
+id,type,label,gender,order
+PersonA,Person,A,Male,Chocolate
+PersonB,Person,B,Male,Vanilla
+PersonC,Person,C,Female,Chocolate
+PersonD,Person,D,Female,Vanilla
+PersonE,Person,E,Male,
+PersonF,Person,F,,Strawberry
+PersonG,Person,G,,

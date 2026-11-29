@@ -1,0 +1,10 @@
+id,type,label,group,math,english
+ga1,Student,ga1,A,1,2
+ga2,Student,ga2,A,2,4
+ga3,Student,ga3,A,3,6
+ga4,Student,ga4,A,4,8
+gb1,Student,gb1,B,9,1
+gc1,Student,gc1,C,5,5
+gc2,Student,gc2,C,5,5
+gd1,Student,gd1,D,7,
+gd2,Student,gd2,D,,3
