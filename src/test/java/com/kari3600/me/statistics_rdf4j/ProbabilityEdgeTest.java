@@ -5,11 +5,11 @@ import org.junit.jupiter.api.Test;
 import static com.kari3600.me.statistics_rdf4j.TestUtil.assertUnboundAggregate;
 import static com.kari3600.me.statistics_rdf4j.TestUtil.query1Group1Var;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Edge cases for {@code stat:p} (probability / conditional probability).
  * Fixtures: custom-data/pairs, tiny, dirty; cars/cities.
+ * Expected values follow external reference (numpy/scipy); undefined → unbound.
  */
 public class ProbabilityEdgeTest {
 
@@ -73,14 +73,14 @@ public class ProbabilityEdgeTest {
 
     @Test
     public void tinyEmpty_probability() {
-        double d = query1Group1Var("custom-data/tiny.ttl", PREFIX + """
+        // External: undefined (empty sample)
+        assertUnboundAggregate("custom-data/tiny.ttl", PREFIX + """
                 SELECT (stat:p(?x > 0) AS ?prob)
                 WHERE {
                     VALUES ?s { ex:empty2 ex:empty3 }
                     ?s ex:x ?x .
                 }
-                """, "prob").doubleValue();
-        assertTrue(Double.isNaN(d), "expected NaN for empty probability, got " + d);
+                """, "prob");
     }
 
     // --- dirty: healthy controls then edges ---
@@ -128,12 +128,12 @@ public class ProbabilityEdgeTest {
 
     @Test
     public void dirtyEmptyCondition_conditionalProbability() {
-        double d = query1Group1Var("custom-data/dirty.ttl", PREFIX + """
+        // External: undefined when condition never matches
+        assertUnboundAggregate("custom-data/dirty.ttl", PREFIX + """
                 SELECT (stat:p(?val > 15, ?flag = true) AS ?prob)
                 WHERE {
                     ?s ex:case "emptyCond" ; ex:val ?val ; ex:flag ?flag .
                 }
-                """, "prob").doubleValue();
-        assertTrue(Double.isNaN(d), "expected NaN when condition never matches, got " + d);
+                """, "prob");
     }
 }

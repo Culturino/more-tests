@@ -5,11 +5,11 @@ import org.junit.jupiter.api.Test;
 import static com.kari3600.me.statistics_rdf4j.TestUtil.assertUnboundAggregate;
 import static com.kari3600.me.statistics_rdf4j.TestUtil.query1Group1Var;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Edge cases for {@code stat:approx_percentile} and {@code stat:approx_median}.
  * Fixtures: custom-data/pairs, tiny, dirty; cars/cities.
+ * Expected values follow external reference (numpy/scipy); undefined → unbound.
  */
 public class PercentileEdgeTest {
 
@@ -117,7 +117,8 @@ public class PercentileEdgeTest {
 
     @Test
     public void dirtyDuplicateValues_percentile() {
-        assertEquals(2.0, query1Group1Var("custom-data/dirty.ttl", PREFIX + """
+        // External (numpy median of [1,1,2]): 1.0
+        assertEquals(1.0, query1Group1Var("custom-data/dirty.ttl", PREFIX + """
                 SELECT (stat:approx_percentile(?val, 0.5) AS ?p)
                 WHERE {
                     ?s ex:case "dup" ; ex:val ?val .
@@ -137,12 +138,12 @@ public class PercentileEdgeTest {
 
     @Test
     public void dirtyPercentileOutOfRange() {
-        assertThrows(RuntimeException.class, () ->
-                query1Group1Var("custom-data/dirty.ttl", PREFIX + """
-                        SELECT (stat:approx_percentile(?val, 1.5) AS ?p)
-                        WHERE {
-                            ?s ex:case "clean" ; ex:val ?val .
-                        }
-                        """, "p"));
+        // External: undefined for percentile outside [0,1]
+        assertUnboundAggregate("custom-data/dirty.ttl", PREFIX + """
+                SELECT (stat:approx_percentile(?val, 1.5) AS ?p)
+                WHERE {
+                    ?s ex:case "clean" ; ex:val ?val .
+                }
+                """, "p");
     }
 }

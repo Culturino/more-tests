@@ -1,7 +1,6 @@
 package com.kari3600.me.statistics_rdf4j;
 
 import org.eclipse.rdf4j.model.Literal;
-import org.eclipse.rdf4j.model.Value;
 import org.eclipse.rdf4j.query.BindingSet;
 import org.junit.jupiter.api.Test;
 
@@ -12,11 +11,12 @@ import static com.kari3600.me.statistics_rdf4j.TestUtil.query1Group1Var;
 import static com.kari3600.me.statistics_rdf4j.TestUtil.queryAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Edge cases for {@code stat:pearson}.
  * Fixtures: custom-data/pairs, tiny, groups, dirty; cars/cities.
+ * Expected values follow external reference (numpy/scipy); undefined → unbound.
  */
 public class PearsonEdgeTest {
 
@@ -29,16 +29,15 @@ public class PearsonEdgeTest {
             PREFIX dbp: <http://dbpedia.org/property/>
             """;
 
-    private static void assertTinyPearson(String caseName) {
-        double d = query1Group1Var("custom-data/tiny.ttl", PREFIX + """
+    private static void assertTinyPearsonUndefined(String caseName) {
+        assertUnboundAggregate("custom-data/tiny.ttl", PREFIX + """
                 SELECT (stat:pearson(?x, ?y) AS ?corr)
                 WHERE {
                     ?s ex:case "%s" ;
                        ex:x ?x ;
                        ex:y ?y .
                 }
-                """.formatted(caseName), "corr").doubleValue();
-        assertTrue(Double.isNaN(d), caseName + " pearson expected NaN, got " + d);
+                """.formatted(caseName), "corr");
     }
 
     // --- pairs: healthy controls ---
@@ -95,24 +94,15 @@ public class PearsonEdgeTest {
 
     @Test
     public void requiredIncompleteOnly_pearson() {
-        List<BindingSet> rows = queryAll("custom-data/pairs.ttl", PREFIX + """
+        // External: undefined (no complete pairs)
+        assertUnboundAggregate("custom-data/pairs.ttl", PREFIX + """
                 SELECT (stat:pearson(?math, ?english) AS ?corr)
                 WHERE {
                     VALUES ?student { ex:alice ex:bob }
                     ?student ex:math ?math ;
                              ex:english ?english .
                 }
-                """);
-        assertEquals(1, rows.size());
-        Value v = rows.get(0).getValue("corr");
-        if (v == null) {
-            assertFalse(rows.get(0).hasBinding("corr"));
-        } else {
-            assertTrue(v instanceof Literal);
-            double d = ((Literal) v).doubleValue();
-            assertTrue(Double.isNaN(d) || Double.isInfinite(d),
-                    "expected NaN/Inf for empty pair set, got " + d);
-        }
+                """, "corr");
     }
 
     // --- cars / cities ---
@@ -155,22 +145,22 @@ public class PearsonEdgeTest {
 
     @Test
     public void tinyEmpty_pearson() {
-        assertTinyPearson("empty");
+        assertTinyPearsonUndefined("empty");
     }
 
     @Test
     public void tinySingle_pearson() {
-        assertTinyPearson("single");
+        assertTinyPearsonUndefined("single");
     }
 
     @Test
     public void tinyIdentical_pearson() {
-        assertTinyPearson("identical");
+        assertTinyPearsonUndefined("identical");
     }
 
     @Test
     public void tinyConstantX_pearson() {
-        assertTinyPearson("constantX");
+        assertTinyPearsonUndefined("constantX");
     }
 
     // --- groups: healthy control then edges ---
@@ -213,20 +203,24 @@ public class PearsonEdgeTest {
         assertEquals(1.0, ((Literal) a.getValue("corr")).doubleValue(), 1e-9);
         assertEquals(4, ((Literal) a.getValue("n")).intValue());
 
+        // External: undefined for n=1 (B) and zero-variance (C)
         BindingSet b = rows.get(1);
         assertEquals("B", b.getValue("g").stringValue());
-        assertTrue(Double.isNaN(((Literal) b.getValue("corr")).doubleValue()));
+        assertFalse(b.hasBinding("corr"));
+        assertNull(b.getValue("corr"));
         assertEquals(1, ((Literal) b.getValue("n")).intValue());
 
         BindingSet c = rows.get(2);
         assertEquals("C", c.getValue("g").stringValue());
-        assertTrue(Double.isNaN(((Literal) c.getValue("corr")).doubleValue()));
+        assertFalse(c.hasBinding("corr"));
+        assertNull(c.getValue("corr"));
         assertEquals(2, ((Literal) c.getValue("n")).intValue());
     }
 
     @Test
     public void richerFilterEmpties_pearson() {
-        double d = query1Group1Var("custom-data/groups.ttl", PREFIX + """
+        // External: undefined when FILTER removes all rows
+        assertUnboundAggregate("custom-data/groups.ttl", PREFIX + """
                 SELECT (stat:pearson(?math, ?english) AS ?corr)
                 WHERE {
                     ?s ex:group "A" ;
@@ -234,8 +228,7 @@ public class PearsonEdgeTest {
                        ex:english ?english .
                     FILTER(?math > 1000)
                 }
-                """, "corr").doubleValue();
-        assertTrue(Double.isNaN(d), "expected NaN when FILTER removes all rows, got " + d);
+                """, "corr");
     }
 
     // --- dirty ---
